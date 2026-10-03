@@ -6,6 +6,8 @@ In this course, trainer Benjamin Muschko reviews all six CNPA exam domains and h
 
 ## Quizzes
 
+### Section 2: Platform Engineering Foundations
+
 **Quiz 1:**
 
 A company funds a platform team. Six months later, which observation is the strongest evidence that the platform is meeting the core goal of platform engineering? (single choice selection)
@@ -66,6 +68,8 @@ The correct answer is 3. Platform teams provide capabilities as a service with a
 </p>
 </details>
 
+### Section 3: Declarative Resource Management and Application Environments
+
 **Quiz 5:**
 
 A Deployment declares three replicas. One of its Pods is deleted by accident. Which component notices the gap and creates the replacement Pod? (single choice selection)
@@ -110,6 +114,8 @@ A team wants the exact artifact tested in staging to be what runs in production.
 The correct answer is 4. Build once, promote the same immutable artifact. Promotion is a change to the next environment's declared configuration, not a new build.
 </p>
 </details>
+
+### Section 4: Continuous Integration, Continuous Delivery, and GitOps
 
 **Quiz 8:**
 
@@ -156,6 +162,8 @@ The correct answer is 4. In GitOps the rollback is a Git operation. Reverting th
 </p>
 </details>
 
+### Section 5: Platform APIs and Provisioning Infrastructure
+
 **Quiz 11:**
 
 A team applies a CustomResourceDefinition for Database, then creates a Database object. The API server accepts it, but no database appears. What is the most likely reason? (single choice selection)
@@ -201,6 +209,8 @@ The correct answer is 1. Kubernetes-native provisioning puts cloud resources und
 </p>
 </details>
 
+### Section 6: Platform Observability, Security, and Conformance
+
 **Quiz 14:**
 
 Users report that checkout is slow, but only for some requests. Which signal best shows which downstream service adds the latency to those requests? (single choice selection)
@@ -245,6 +255,8 @@ Which approach adds encryption in transit and verifiable workload identity betwe
 The correct answer is 3. A mesh issues workload identities and handles mutual TLS in the data plane, so both sides authenticate and traffic is encrypted without code changes.
 </p>
 </details>
+
+### Section 7: Developer Experience and Measuring the Platform
 
 **Quiz 17:**
 
@@ -305,4 +317,3 @@ A platform team adds an AI assistant to its developer portal. A developer asks i
 The correct answer is 1. The request still enters through the platform's own API, review, policy admission, and the reconciliation loop. AI changed the interface, not the control plane.
 </p>
 </details>
-
