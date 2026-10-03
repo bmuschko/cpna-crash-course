@@ -4,6 +4,17 @@ Platform engineering is how organizations turn shared infrastructure into a prod
 
 In this course, trainer Benjamin Muschko reviews all six CNPA exam domains and helps you find your gaps before you sit the exam. The quizzes below are the exam-style items used in the course, in the order they are asked.
 
+## Demos
+
+Six instructor demos run on screen during the course. Each lives in its own numbered directory under [demos](./demos), with an `instructions.md` listing the tasks shown and a `solution` folder holding the manifests, the scripts, and a `solution.md` that walks the steps with expected output. See [demos/README.md](./demos/README.md) for the cluster setup.
+
+* [Reconciliation and drift](./demos/01-reconciliation-and-drift)
+* [GitOps promotion and rollback](./demos/02-gitops-promotion-and-rollback)
+* [A platform API with a CRD and a controller](./demos/03-platform-api-with-crd)
+* [Observability signals: metrics, logs, and events](./demos/04-observability-signals)
+* [Policy in audit, then enforce](./demos/05-policy-audit-and-enforce)
+* [DORA metrics before and after a platform](./demos/06-dora-metrics)
+
 ## Quizzes
 
 ### Section 2: Platform Engineering Foundations

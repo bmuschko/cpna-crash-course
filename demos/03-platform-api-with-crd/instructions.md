@@ -1,0 +1,28 @@
+# Demo 3
+
+<details>
+<summary><b>Quick Reference</b></summary>
+<p>
+
+* Course section: 5, Platform APIs and Provisioning Infrastructure<br>
+* Slot: 3 minutes<br>
+* Scope: cluster-scoped `Workspace` resources, namespace `team-a`<br>
+* Terminal tabs: 2<br>
+* Documentation: [Custom resources](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/), [CustomResourceDefinitions](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/), [Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/), [Owners and dependents](https://kubernetes.io/docs/concepts/architecture/garbage-collection/)
+
+</p>
+</details>
+
+This demo makes the exam's favorite D4 distinction concrete: a CustomResourceDefinition adds a noun to the Kubernetes API and nothing else. The `Workspace` type gives you an endpoint, storage, schema validation, RBAC, `kubectl`, and audit logs for free. It gives you no behavior at all. Behavior arrives only when a controller starts watching those objects, and the controller in this demo is forty lines of bash, which is the point: the pattern is small, the operator is what you build on top of it.
+
+> [!NOTE]
+> Stop the controller with Ctrl+C in tab 2 before moving on, or `setup/reset.sh` will have to do it for you.
+
+1. Register the `Workspace` CustomResourceDefinition.
+2. Apply a request that violates the schema and show it being rejected before any controller sees it.
+3. Apply a valid `Workspace` for `team-a`.
+4. Show that the object is stored and listable, but no namespace exists.
+5. Start the controller in the second terminal tab.
+6. Show the namespace, resource quota, limit range, and role binding that appeared, and the object's status going to `Ready`.
+7. Delete the resource quota and watch the controller put it back on its next pass.
+8. Delete the `Workspace` object and show that the namespace goes with it.

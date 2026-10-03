@@ -1,0 +1,27 @@
+# Demo 2
+
+<details>
+<summary><b>Quick Reference</b></summary>
+<p>
+
+* Course section: 4, Continuous Integration, Continuous Delivery, and GitOps<br>
+* Slot: 3.5 minutes<br>
+* Namespaces: `podinfo-dev`, `podinfo-staging`, `podinfo-prod`, `argocd`<br>
+* Terminal tabs: 2<br>
+* Documentation: [OpenGitOps principles](https://opengitops.dev/), [Argo CD](https://argo-cd.readthedocs.io/en/stable/), [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/)
+
+</p>
+</details>
+
+This demo picks up exactly where demo 1 left off. The same imperative scale is applied to production, but this time a GitOps controller is watching, so the drift corrects itself within seconds and nobody touches the cluster. Promotion and rollback then happen entirely through Git commits, which makes `git log` the audit trail for what production is running and why.
+
+> [!NOTE]
+> This demo needs the one-time GitOps repository setup. Run `solution/init-repo.sh <your-repo-url>` once, then `setup/up.sh` with `GITOPS_REPO` exported. See [demos/README.md](../README.md).
+
+1. Start the environment watcher in the second terminal tab. It shows the image and ready replicas for dev, staging, and prod, plus the sync and health status of each Argo CD Application.
+2. Introduce the same drift as demo 1 by scaling the production Deployment down to one replica.
+3. Have the room watch production return to three replicas on its own, and name what did it.
+4. Promote podinfo `6.15.0` to staging. Show that this is a commit to the staging overlay, not a deployment command.
+5. Promote the same version to production once staging looks healthy.
+6. Treat the promotion as a bad release and roll it back by reverting the commit.
+7. Show the Git log and point out that the whole sequence is on it.

@@ -1,0 +1,9 @@
+# A developer's request: one small object instead of a ticket.
+apiVersion: platform.example.com/v1alpha1
+kind: Workspace
+metadata:
+  name: team-a
+spec:
+  team: team-a
+  cpu: "4"
+  memory: 8Gi

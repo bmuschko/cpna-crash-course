@@ -1,0 +1,56 @@
+# Adds a Workspace noun to the Kubernetes API; on its own it does nothing else.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: workspaces.platform.example.com
+spec:
+  group: platform.example.com
+  scope: Cluster
+  names:
+    kind: Workspace
+    plural: workspaces
+    singular: workspace
+    shortNames: [ws]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Team
+          type: string
+          jsonPath: .spec.team
+        - name: CPU
+          type: string
+          jsonPath: .spec.cpu
+        - name: Memory
+          type: string
+          jsonPath: .spec.memory
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [team, cpu, memory]
+              properties:
+                team:
+                  type: string
+                  pattern: "^[a-z][a-z0-9-]{1,30}$"
+                cpu:
+                  type: string
+                  enum: ["2", "4", "8"]
+                memory:
+                  type: string
+                  enum: ["4Gi", "8Gi", "16Gi"]
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                namespace:
+                  type: string

@@ -1,0 +1,9 @@
+# Violates the CRD schema, so the API server rejects it before any controller sees it.
+apiVersion: platform.example.com/v1alpha1
+kind: Workspace
+metadata:
+  name: team-b
+spec:
+  team: team-b
+  cpu: "64"
+  memory: 8Gi

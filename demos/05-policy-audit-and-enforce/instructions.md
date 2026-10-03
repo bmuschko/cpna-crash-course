@@ -1,0 +1,26 @@
+# Demo 5
+
+<details>
+<summary><b>Quick Reference</b></summary>
+<p>
+
+* Course section: 6, Platform Observability, Security, and Conformance<br>
+* Slot: 2 minutes<br>
+* Namespace: `demo-signals`<br>
+* Terminal tabs: 1<br>
+* Documentation: [Kyverno](https://kyverno.io/), [Dynamic admission control](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/), [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)
+
+</p>
+</details>
+
+The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to a D2 exam item, and it is also the only way to introduce a policy to a real organization without an incident.
+
+> [!NOTE]
+> `reset.sh` removes the policy between sessions. If a GitOps demo runs after this one, make sure the policy is gone first, or Argo CD's Pods will be rejected too.
+
+1. Apply the policy in `Audit` mode. It requires every container image to be pinned by digest.
+2. Show the policy reports and the `FAIL` counts, and point out that nothing was blocked.
+3. Apply the identical policy with `Deny` instead of `Audit`.
+4. Try to run a Pod with a tagged image and show the rejection message.
+5. Read the image digest of a Pod that is already running.
+6. Run a Pod with that digest and show it being admitted.
