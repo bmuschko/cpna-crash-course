@@ -1,0 +1,528 @@
+name: Verify Demos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-demos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITOPS_DIR: /tmp/cnpa-gitops
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kind
+        run: |
+          source demos/setup/versions.env
+          curl -Lo ./kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64"
+          chmod +x ./kind
+          sudo mv ./kind /usr/local/bin/kind
+          kind version
+
+      - name: Create cluster and install tooling
+        run: |
+          cd demos
+          setup/up.sh
+
+      - name: Deploy Gitea and seed GitOps repo
+        run: |
+          kubectl create namespace gitea
+          kubectl -n gitea apply -f - <<'EOF'
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: gitea
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: gitea
+            template:
+              metadata:
+                labels:
+                  app: gitea
+              spec:
+                containers:
+                  - name: gitea
+                    image: gitea/gitea:1.22
+                    ports:
+                      - containerPort: 3000
+                    env:
+                      - name: GITEA__database__DB_TYPE
+                        value: sqlite3
+                      - name: GITEA__security__INSTALL_LOCK
+                        value: "true"
+                      - name: GITEA__server__HTTP_PORT
+                        value: "3000"
+                      - name: GITEA__server__ROOT_URL
+                        value: "http://gitea.gitea.svc.cluster.local:3000/"
+                      - name: GITEA__service__DISABLE_REGISTRATION
+                        value: "false"
+                    readinessProbe:
+                      httpGet:
+                        path: /api/v1/version
+                        port: 3000
+                      initialDelaySeconds: 10
+                      periodSeconds: 5
+                    resources:
+                      requests:
+                        cpu: 100m
+                        memory: 256Mi
+                      limits:
+                        memory: 512Mi
+          ---
+          apiVersion: v1
+          kind: Service
+          metadata:
+            name: gitea
+          spec:
+            selector:
+              app: gitea
+            ports:
+              - port: 3000
+                targetPort: 3000
+          EOF
+
+          kubectl -n gitea rollout status deploy/gitea --timeout=180s
+
+          kubectl -n gitea port-forward svc/gitea 3000:3000 &
+          PF_PID=$!
+          echo "GITEA_PF_PID=$PF_PID" >> "$GITHUB_ENV"
+          sleep 5
+
+          kubectl -n gitea exec deploy/gitea -- \
+            gitea admin user create --username ci --password ci12345678 \
+            --email ci@localhost --admin --must-change-password=false
+
+          curl -sf -X POST http://localhost:3000/api/v1/user/repos \
+            -u ci:ci12345678 -H 'Content-Type: application/json' \
+            -d '{"name":"cnpa-gitops","auto_init":false,"default_branch":"main"}'
+
+          git config --global user.email "ci@localhost"
+          git config --global user.name "CI"
+
+          mkdir -p "$GITOPS_DIR"
+          cp -R demos/02-gitops-promotion-and-rollback/solution/podinfo "$GITOPS_DIR/"
+          cd "$GITOPS_DIR"
+          git init -q -b main
+          git add .
+          git commit -q -m "Add podinfo base and dev, staging, prod overlays"
+          git remote add origin http://ci:ci12345678@localhost:3000/ci/cnpa-gitops.git
+          git push -q -u origin main
+
+          GITOPS_REPO="http://gitea.gitea.svc.cluster.local:3000/ci/cnpa-gitops.git"
+
+          kubectl -n argocd apply -f - <<EOF
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: gitea-repo
+            labels:
+              argocd.argoproj.io/secret-type: repository
+          type: Opaque
+          stringData:
+            type: git
+            url: "$GITOPS_REPO"
+            insecure: "true"
+          EOF
+
+          sed "s#GITOPS_REPO#${GITOPS_REPO}#g" \
+            demos/02-gitops-promotion-and-rollback/solution/applications.yaml \
+            | kubectl apply -f -
+
+      - name: Wait for Argo CD Applications to sync
+        run: |
+          for env in dev staging prod; do
+            echo "Waiting for podinfo-$env to sync..."
+            for i in $(seq 1 60); do
+              status=$(kubectl -n argocd get application "podinfo-$env" \
+                -o jsonpath='{.status.sync.status}/{.status.health.status}' 2>/dev/null || echo "unknown")
+              if [[ "$status" == "Synced/Healthy" ]]; then
+                echo "  podinfo-$env: $status"
+                break
+              fi
+              if [[ $i -eq 60 ]]; then
+                echo "FAIL: podinfo-$env did not reach Synced/Healthy (got $status)"
+                exit 1
+              fi
+              sleep 5
+            done
+          done
+
+      # ── Demo 1: Reconciliation and Drift ──────────────────────────────
+
+      - name: "Demo 1: Apply desired state"
+        working-directory: demos/01-reconciliation-and-drift/solution
+        run: |
+          kubectl apply -f podinfo.yaml
+          kubectl -n demo-reconcile rollout status deploy/podinfo --timeout=60s
+
+          count=$(kubectl -n demo-reconcile get pods --no-headers | grep -c Running)
+          echo "Running pods: $count"
+          [[ "$count" -eq 3 ]] || { echo "FAIL: expected 3 running pods"; exit 1; }
+
+      - name: "Demo 1: Delete a Pod and verify replacement"
+        run: |
+          pod=$(kubectl -n demo-reconcile get pod -o name | head -1)
+          kubectl -n demo-reconcile delete "$pod"
+          sleep 5
+
+          count=$(kubectl -n demo-reconcile get pods --field-selector=status.phase=Running --no-headers | wc -l | tr -d ' ')
+          echo "Running pods after delete: $count"
+          [[ "$count" -eq 3 ]] || { echo "FAIL: expected 3 pods after reconciliation"; exit 1; }
+
+      - name: "Demo 1: Imperative scale causes drift"
+        working-directory: demos/01-reconciliation-and-drift/solution
+        run: |
+          kubectl -n demo-reconcile scale deploy/podinfo --replicas=1
+          sleep 5
+
+          count=$(kubectl -n demo-reconcile get pods --field-selector=status.phase=Running --no-headers | wc -l | tr -d ' ')
+          echo "Running pods after scale: $count"
+          [[ "$count" -eq 1 ]] || { echo "FAIL: expected 1 pod after scale"; exit 1; }
+
+          echo "Checking kubectl diff detects drift..."
+          if kubectl diff -f podinfo.yaml > /tmp/drift.diff 2>&1; then
+            echo "FAIL: kubectl diff should have found differences (exit 1)"
+            exit 1
+          fi
+          grep -q 'replicas' /tmp/drift.diff || { echo "FAIL: diff should mention replicas"; exit 1; }
+          echo "Drift detected in diff output"
+
+      - name: "Demo 1: Reapply removes drift"
+        working-directory: demos/01-reconciliation-and-drift/solution
+        run: |
+          kubectl apply -f podinfo.yaml
+          sleep 3
+
+          if ! kubectl diff -f podinfo.yaml; then
+            echo "FAIL: drift remains after reapply"
+            exit 1
+          fi
+          echo "No drift after reapply"
+
+          count=$(kubectl -n demo-reconcile get pods --field-selector=status.phase=Running --no-headers | wc -l | tr -d ' ')
+          [[ "$count" -eq 3 ]] || { echo "FAIL: expected 3 pods after reapply"; exit 1; }
+          echo "Demo 1 PASSED"
+
+      # ── Demo 2: GitOps Promotion and Rollback ─────────────────────────
+
+      - name: "Demo 2: Self-heal imperative scale"
+        run: |
+          kubectl -n podinfo-prod scale deploy/podinfo --replicas=1
+
+          echo "Waiting for Argo CD to restore 3 replicas..."
+          for i in $(seq 1 40); do
+            ready=$(kubectl -n podinfo-prod get deploy podinfo \
+              -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo 0)
+            if [[ "$ready" -eq 3 ]]; then
+              echo "  Restored to 3 replicas after ~$((i * 3))s"
+              break
+            fi
+            if [[ $i -eq 40 ]]; then
+              echo "FAIL: prod did not self-heal to 3 replicas (got $ready)"
+              exit 1
+            fi
+            sleep 3
+          done
+
+      - name: "Demo 2: Promote 6.15.0 to staging"
+        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        run: |
+          ./promote.sh staging 6.15.0
+
+          echo "Waiting for staging to roll out 6.15.0..."
+          for i in $(seq 1 40); do
+            img=$(kubectl -n podinfo-staging get deploy podinfo \
+              -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null)
+            ready=$(kubectl -n podinfo-staging get deploy podinfo \
+              -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo 0)
+            if [[ "$img" == *"6.15.0" && "$ready" -ge 2 ]]; then
+              echo "  Staging: $img, ready=$ready"
+              break
+            fi
+            if [[ $i -eq 40 ]]; then
+              echo "FAIL: staging did not pick up 6.15.0 (image=$img, ready=$ready)"
+              exit 1
+            fi
+            sleep 3
+          done
+
+      - name: "Demo 2: Promote 6.15.0 to prod"
+        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        run: |
+          ./promote.sh prod 6.15.0
+
+          echo "Waiting for prod to roll out 6.15.0..."
+          for i in $(seq 1 40); do
+            img=$(kubectl -n podinfo-prod get deploy podinfo \
+              -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null)
+            ready=$(kubectl -n podinfo-prod get deploy podinfo \
+              -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo 0)
+            if [[ "$img" == *"6.15.0" && "$ready" -ge 3 ]]; then
+              echo "  Prod: $img, ready=$ready"
+              break
+            fi
+            if [[ $i -eq 40 ]]; then
+              echo "FAIL: prod did not pick up 6.15.0 (image=$img, ready=$ready)"
+              exit 1
+            fi
+            sleep 3
+          done
+
+      - name: "Demo 2: Rollback prod"
+        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        run: |
+          ./rollback.sh
+
+          echo "Waiting for prod to return to 6.14.0..."
+          for i in $(seq 1 40); do
+            img=$(kubectl -n podinfo-prod get deploy podinfo \
+              -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null)
+            ready=$(kubectl -n podinfo-prod get deploy podinfo \
+              -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo 0)
+            if [[ "$img" == *"6.14.0" && "$ready" -ge 3 ]]; then
+              echo "  Prod after rollback: $img, ready=$ready"
+              break
+            fi
+            if [[ $i -eq 40 ]]; then
+              echo "FAIL: prod did not roll back to 6.14.0 (image=$img, ready=$ready)"
+              exit 1
+            fi
+            sleep 3
+          done
+
+      - name: "Demo 2: Verify Git audit trail"
+        run: |
+          cd "$GITOPS_DIR"
+          echo "Git log:"
+          git log --oneline -4
+
+          git log --oneline -4 | grep -q 'Revert' || { echo "FAIL: no revert commit found"; exit 1; }
+          git log --oneline -4 | grep -q 'Promote podinfo 6.15.0 to prod' \
+            || { echo "FAIL: prod promotion commit missing"; exit 1; }
+          git log --oneline -4 | grep -q 'Promote podinfo 6.15.0 to staging' \
+            || { echo "FAIL: staging promotion commit missing"; exit 1; }
+          echo "Demo 2 PASSED"
+
+      # ── Demo 3: Platform API with CRD ─────────────────────────────────
+
+      - name: "Demo 3: Register CRD and test validation"
+        working-directory: demos/03-platform-api-with-crd/solution
+        run: |
+          kubectl apply -f workspace-crd.yaml
+
+          kubectl api-resources --api-group=platform.example.com | grep -q workspaces \
+            || { echo "FAIL: Workspace CRD not registered"; exit 1; }
+          echo "CRD registered"
+
+          if kubectl apply -f bad-request.yaml 2>&1; then
+            echo "FAIL: bad-request.yaml should have been rejected"
+            exit 1
+          fi
+          echo "Bad request rejected by schema validation"
+
+      - name: "Demo 3: Apply valid Workspace, verify no behavior"
+        working-directory: demos/03-platform-api-with-crd/solution
+        run: |
+          kubectl apply -f team-a.yaml
+
+          phase=$(kubectl get workspace team-a -o jsonpath='{.status.phase}')
+          [[ -z "$phase" ]] || { echo "FAIL: phase should be empty, got '$phase'"; exit 1; }
+          echo "Phase is empty (no controller running)"
+
+          if kubectl get ns team-a 2>/dev/null; then
+            echo "FAIL: namespace team-a should not exist yet"
+            exit 1
+          fi
+          echo "Namespace team-a does not exist (CRD stores, does not act)"
+
+      - name: "Demo 3: Start controller and verify resources"
+        working-directory: demos/03-platform-api-with-crd/solution
+        run: |
+          bash controller.sh &
+          CTRL_PID=$!
+          echo "Controller PID: $CTRL_PID"
+          sleep 8
+
+          phase=$(kubectl get workspace team-a -o jsonpath='{.status.phase}')
+          [[ "$phase" == "Ready" ]] || { echo "FAIL: expected phase Ready, got '$phase'"; kill $CTRL_PID; exit 1; }
+          echo "Phase: $phase"
+
+          kubectl get ns team-a || { echo "FAIL: namespace team-a missing"; kill $CTRL_PID; exit 1; }
+          kubectl -n team-a get resourcequota compute || { echo "FAIL: quota missing"; kill $CTRL_PID; exit 1; }
+          kubectl -n team-a get limitrange defaults || { echo "FAIL: limitrange missing"; kill $CTRL_PID; exit 1; }
+          kubectl -n team-a get rolebinding team-edit || { echo "FAIL: rolebinding missing"; kill $CTRL_PID; exit 1; }
+          echo "All resources created"
+
+          echo "Deleting resource quota to test reconciliation..."
+          kubectl -n team-a delete resourcequota compute
+          sleep 6
+          kubectl -n team-a get resourcequota compute \
+            || { echo "FAIL: quota not restored by controller"; kill $CTRL_PID; exit 1; }
+          echo "Quota restored by controller"
+
+          kill $CTRL_PID 2>/dev/null || true
+          wait $CTRL_PID 2>/dev/null || true
+
+      - name: "Demo 3: Deletion cascades"
+        run: |
+          kubectl delete workspace team-a
+          echo "Waiting for namespace to be removed..."
+          for i in $(seq 1 20); do
+            if ! kubectl get ns team-a 2>/dev/null; then
+              echo "Namespace team-a removed"
+              break
+            fi
+            if [[ $i -eq 20 ]]; then
+              echo "FAIL: namespace team-a not removed after 60s"
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "Demo 3 PASSED"
+
+      # ── Demo 4: Observability Signals ──────────────────────────────────
+
+      - name: "Demo 4: Deploy app and send traffic"
+        working-directory: demos/04-observability-signals/solution
+        run: |
+          kubectl apply -f podinfo.yaml
+          kubectl -n demo-signals rollout status deploy/podinfo --timeout=60s
+
+          bash traffic.sh | tee /tmp/traffic.out
+
+          grep -q 'status="200"' /tmp/traffic.out || { echo "FAIL: no 200 counter"; exit 1; }
+          grep -q 'status="500"' /tmp/traffic.out || { echo "FAIL: no 500 counter"; exit 1; }
+          echo "Metrics counters verified"
+
+      - name: "Demo 4: Resource usage"
+        run: |
+          echo "Waiting for metrics-server to have data..."
+          for i in $(seq 1 12); do
+            if kubectl top pods -n demo-signals 2>/dev/null | grep -q podinfo; then
+              kubectl top pods -n demo-signals
+              echo "Resource metrics available"
+              break
+            fi
+            if [[ $i -eq 12 ]]; then
+              echo "FAIL: kubectl top produced no data after 60s"
+              exit 1
+            fi
+            sleep 5
+          done
+
+      - name: "Demo 4: Logs and events"
+        run: |
+          output=$(kubectl -n demo-signals logs -l app=podinfo --prefix --tail=3)
+          echo "$output"
+          echo "$output" | grep -q 'pod/' || { echo "FAIL: --prefix should show pod names"; exit 1; }
+          echo "Prefixed logs verified"
+
+          kubectl -n demo-signals run typo --image=ghcr.io/stefanprodan/podinfo:6.15
+          sleep 15
+
+          if kubectl -n demo-signals logs typo 2>&1 | grep -qv 'waiting to start'; then
+            echo "FAIL: typo pod should have no real logs"
+            exit 1
+          fi
+          echo "No logs from typo pod (container never started)"
+
+          events=$(kubectl -n demo-signals events --for pod/typo)
+          echo "$events"
+          echo "$events" | grep -qi 'pull' || { echo "FAIL: events should mention image pull"; exit 1; }
+          echo "Events explain the failure"
+          echo "Demo 4 PASSED"
+
+      # ── Demo 5: Policy Audit and Enforce ───────────────────────────────
+
+      - name: "Demo 5: Audit mode reports violations"
+        working-directory: demos/05-policy-audit-and-enforce/solution
+        run: |
+          kubectl apply -f policy-audit.yaml
+
+          echo "Waiting for background scan..."
+          for i in $(seq 1 24); do
+            reports=$(kubectl get policyreports -A --no-headers 2>/dev/null | wc -l | tr -d ' ')
+            if [[ "$reports" -gt 0 ]]; then
+              kubectl get policyreports -A
+              echo "Policy reports found: $reports"
+              break
+            fi
+            if [[ $i -eq 24 ]]; then
+              echo "FAIL: no policy reports after 120s"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          fail_count=$(kubectl get policyreports -A --no-headers 2>/dev/null \
+            | awk '{sum += $5} END {print sum}')
+          echo "Total FAIL count: $fail_count"
+          [[ "$fail_count" -gt 0 ]] || { echo "FAIL: expected at least one FAIL in reports"; exit 1; }
+          echo "Audit mode reported violations without blocking"
+
+      - name: "Demo 5: Enforce mode blocks tagged images"
+        working-directory: demos/05-policy-audit-and-enforce/solution
+        run: |
+          kubectl apply -f policy-enforce.yaml
+
+          sleep 5
+
+          if kubectl -n demo-signals run tagged --image=ghcr.io/stefanprodan/podinfo:6.15.0 2>&1; then
+            echo "FAIL: tagged image should have been rejected"
+            kubectl -n demo-signals delete pod tagged --ignore-not-found
+            exit 1
+          fi
+          echo "Tagged image rejected"
+
+      - name: "Demo 5: Digest-pinned image is admitted"
+        run: |
+          IMG=$(kubectl -n demo-signals get pod -l app=podinfo \
+            -o jsonpath='{.items[0].status.containerStatuses[0].imageID}')
+          echo "Using digest: $IMG"
+          [[ "$IMG" == *"@sha256:"* ]] || { echo "FAIL: imageID missing digest"; exit 1; }
+
+          kubectl -n demo-signals run pinned --image="$IMG"
+          echo "Digest-pinned image admitted"
+          echo "Demo 5 PASSED"
+
+      # ── Demo 6: DORA Metrics ───────────────────────────────────────────
+
+      - name: "Demo 6: Compute DORA metrics"
+        working-directory: demos/06-dora-metrics/solution
+        run: |
+          python3 dora.py deployments.csv | tee /tmp/dora.out
+
+          grep -q '130 production deployments' /tmp/dora.out \
+            || { echo "FAIL: expected 130 deployments"; exit 1; }
+          grep -q 'Adopters, before platform' /tmp/dora.out \
+            || { echo "FAIL: missing adopters-before row"; exit 1; }
+          grep -q 'Adopters, on platform' /tmp/dora.out \
+            || { echo "FAIL: missing adopters-on row"; exit 1; }
+          grep -q 'Non-adopters, same period' /tmp/dora.out \
+            || { echo "FAIL: missing control-group row"; exit 1; }
+
+          grep -q '3.3x deploys per service' /tmp/dora.out \
+            || { echo "FAIL: wrong deployment frequency ratio"; exit 1; }
+          grep -q 'lead time 5.5x shorter' /tmp/dora.out \
+            || { echo "FAIL: wrong lead time ratio"; exit 1; }
+          grep -q 'fail rate 19% to 11%' /tmp/dora.out \
+            || { echo "FAIL: wrong fail rate change"; exit 1; }
+          grep -q 'recovery 7.3x faster' /tmp/dora.out \
+            || { echo "FAIL: wrong recovery ratio"; exit 1; }
+          grep -q 'non-adopters deploy 1.0/wk with a 38% fail rate' /tmp/dora.out \
+            || { echo "FAIL: wrong control group stats"; exit 1; }
+          echo "Demo 6 PASSED"
+
+      # ── Teardown ───────────────────────────────────────────────────────
+
+      - name: Teardown
+        if: always()
+        run: |
+          kill "$GITEA_PF_PID" 2>/dev/null || true
+          kind delete cluster --name cnpa
