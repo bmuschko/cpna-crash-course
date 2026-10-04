@@ -463,7 +463,7 @@ jobs:
           done
 
           fail_count=$(kubectl get policyreports -A --no-headers 2>/dev/null \
-            | awk '{sum += $5} END {print sum}')
+            | awk '{sum += $6} END {print sum}')
           echo "Total FAIL count: $fail_count"
           [[ "$fail_count" -gt 0 ]] || { echo "FAIL: expected at least one FAIL in reports"; exit 1; }
           echo "Audit mode reported violations without blocking"
