@@ -48,7 +48,7 @@ jobs:
               spec:
                 containers:
                   - name: gitea
-                    image: gitea/gitea:1.22
+                    image: gitea/gitea:1.22-rootless
                     ports:
                       - containerPort: 3000
                     env:
