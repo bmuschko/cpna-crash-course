@@ -114,6 +114,8 @@ jobs:
           git remote add origin http://ci:ci12345678@localhost:3000/ci/cnpa-gitops.git
           git push -q -u origin main
 
+          cd "$GITHUB_WORKSPACE"
+
           GITOPS_REPO="http://gitea.gitea.svc.cluster.local:3000/ci/cnpa-gitops.git"
 
           kubectl -n argocd apply -f - <<EOF
