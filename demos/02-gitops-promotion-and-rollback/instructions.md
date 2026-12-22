@@ -18,8 +18,15 @@ This demo picks up exactly where demo 1 left off. The same imperative scale is a
 > [!NOTE]
 > This demo needs a one-time setup, even if the cluster is already running from demo 1.
 >
-> 1. Create an empty public Git repository and seed it with [`./init-repo.sh <your-repo-url>`](init-repo.sh).
-> 2. Run `export GITOPS_REPO=<your-repo-url>`, then [`../setup/up.sh`](../setup/up.sh). It creates the cluster if there is none, reuses it otherwise, and adds the Argo CD Applications.
+> 1. Create an empty public repository on GitHub, for example `cnpa-gitops`. Seed it by passing its HTTPS URL to [`init-repo.sh`](init-repo.sh), replacing `<you>` with your GitHub user name.
+>    ```bash
+>    ./init-repo.sh https://github.com/<you>/cnpa-gitops.git
+>    ```
+> 2. Export the same URL and run [`../setup/up.sh`](../setup/up.sh). It creates the cluster if there is none, reuses it otherwise, and adds the Argo CD Applications.
+>    ```bash
+>    export GITOPS_REPO=https://github.com/<you>/cnpa-gitops.git
+>    ../setup/up.sh
+>    ```
 > 3. Run [`../setup/preflight.sh`](../setup/preflight.sh) and check that the three `podinfo` lines and the GitOps clone line say `PASS`. The `demo-reconcile` line fails if demo 1 has already run, which is fine here.
 >
 > See [demos/README.md](../README.md) for the full setup.
