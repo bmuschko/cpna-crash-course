@@ -4,6 +4,10 @@ set -euo pipefail
 dir="${GITOPS_DIR:-$HOME/cnpa-gitops}"
 cd "$dir"
 git pull -q --rebase
+if [[ "$(git log -1 --format=%s)" != "Promote podinfo "* ]]; then
+  echo "The latest commit is not a promotion, nothing to roll back: $(git log --oneline -1)" >&2
+  exit 1
+fi
 git log --oneline -1
 git revert --no-edit HEAD >/dev/null
 git push -q

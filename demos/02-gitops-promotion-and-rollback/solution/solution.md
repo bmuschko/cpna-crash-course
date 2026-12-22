@@ -103,6 +103,8 @@ c57e8a1 Revert "Promote podinfo 6.15.0 to prod"
 
 The watcher shows production returning to `6.14.0`.
 
+Staging stays on `6.15.0` on purpose. Each environment has its own overlay, so reverting the production commit leaves staging alone, and the team can investigate the bad release there.
+
 ## The audit trail
 
 ```
@@ -119,10 +121,16 @@ Everything the room just watched happened through two mechanisms and no third on
 
 ## Optional: the Argo CD UI
 
-If the room asks to see it, the password is printed by `up.sh`.
+If the room asks to see it, forward the port of the Argo CD server.
 
 ```
 $ kubectl -n argocd port-forward svc/argocd-server 8080:443
 ```
 
-Open `https://localhost:8080` and sign in as `admin`. Budget for this only if you are ahead of schedule.
+The username is `admin`. The password is generated for each cluster, so read it from the Secret in another tab.
+
+```
+$ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+```
+
+Open `https://localhost:8080`, accept the warning about the self-signed certificate, and sign in. Budget for this only if you are ahead of schedule.
