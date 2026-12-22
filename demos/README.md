@@ -16,7 +16,7 @@ walks the steps with expected output.
 | [03-platform-api-with-crd](03-platform-api-with-crd/instructions.md) | 5 Platform APIs | 3 min | A CRD stores `Workspace` objects but nothing happens until a short bash controller starts |
 | [04-observability-signals](04-observability-signals/instructions.md) | 6 Observability | 2.5 min | Metrics, logs, and events answer different questions about one app |
 | [05-policy-audit-and-enforce](05-policy-audit-and-enforce/instructions.md) | 6 Security | 2 min | A Kyverno policy reports violations in Audit mode, then blocks them in Deny mode |
-| [06-dora-metrics](06-dora-metrics/instructions.md) | 7 Measuring | 2 min | The four DORA metrics computed from sample deployment data, before and after a platform |
+| [06-dora-metrics](06-dora-metrics/instructions.md) | 7 Measuring | 2 min | The five DORA metrics computed from sample deployment data, before and after a platform |
 
 ## Tested versions
 

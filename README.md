@@ -271,7 +271,7 @@ The correct answer is 3. A mesh issues workload identities and handles mutual TL
 
 **Quiz 17:**
 
-Which measurement matches [DORA](https://dora.dev/guides/dora-metrics/)'s change failure rate? (single choice selection)
+Which measurement matches [DORA](https://dora.dev/guides/dora-metrics/)'s change fail rate? (single choice selection)
 
 1. The percentage of production deployments that cause degraded service and need remediation, such as a rollback or hotfix.
 2. The percentage of CI pipeline runs that fail.
@@ -280,13 +280,13 @@ Which measurement matches [DORA](https://dora.dev/guides/dora-metrics/)'s change
 
 <details><summary>Answer</summary>
 <p>
-The correct answer is 1. Change failure rate is failed deployments divided by total production deployments, where failed means users were affected and remediation was needed.
+The correct answer is 1. Change fail rate is failed deployments divided by total production deployments, where failed means users were affected and remediation was needed.
 </p>
 </details>
 
 **Quiz 18:**
 
-A team reports its lead time as the time from ticket creation to production release. Which definition should it use to match [DORA](https://dora.dev/guides/dora-metrics/)'s lead time for changes? (single choice selection)
+A team reports its lead time as the time from ticket creation to production release. Which definition should it use to match [DORA](https://dora.dev/guides/dora-metrics/)'s change lead time? (single choice selection)
 
 1. From the first commit on a branch to the merge of its pull request.
 2. From a change being committed to that change running successfully in production.

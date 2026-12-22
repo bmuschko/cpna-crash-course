@@ -14,11 +14,17 @@ Wait for the background scan, which takes up to a minute in this cluster, then s
 ```
 $ kubectl get policyreports -A
 NAMESPACE         NAME                     PASS   FAIL   WARN   ERROR   SKIP   AGE
-demo-signals      ...                      0      2      0      0       0      30s
+demo-signals      ...                      0      1      0      0       0      30s
+demo-signals      ...                      0      1      0      0       0      30s
 podinfo-dev       ...                      0      1      0      0       0      30s
-podinfo-prod      ...                      0      3      0      0       0      30s
-podinfo-staging   ...                      0      2      0      0       0      30s
+podinfo-prod      ...                      0      1      0      0       0      30s
+podinfo-prod      ...                      0      1      0      0       0      30s
+podinfo-prod      ...                      0      1      0      0       0      30s
+podinfo-staging   ...                      0      1      0      0       0      30s
+podinfo-staging   ...                      0      1      0      0       0      30s
 ```
+
+Kyverno writes one report per resource, so every row is one Pod with a single failure. Add `-o wide` to see which Pod a row belongs to.
 
 This is the whole argument for audit mode in one screen. The platform team now knows exactly which workloads in which namespaces would have been rejected, and not one deploy broke to produce that list. Teams get a ticket with a deadline, not an outage.
 
@@ -66,4 +72,4 @@ Same image, same bytes, admitted. The policy is not blocking the workload, it is
 
 ## What to say at the end
 
-Conformance means being able to prove that what is running matches the rules, which includes the things that were already there before the rule existed. Audit mode is how you find those. Two more points worth naming: this is a `ValidatingPolicy` from `policies.kyverno.io/v1`, Kyverno's CEL-based type, and the older `ClusterPolicy` is deprecated as of Kyverno 1.19. And if your rules are simple enough, Kubernetes has [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) built in, with no webhook to run at all.
+Conformance means being able to prove that what is running matches the rules, which includes the things that were already there before the rule existed. Audit mode is how you find those. Two more points worth naming: this is a `ValidatingPolicy` from `policies.kyverno.io/v1`, Kyverno's CEL-based type, and the older `ClusterPolicy` has been deprecated since Kyverno 1.17 and is scheduled for removal in 1.20. And if your rules are simple enough, Kubernetes has [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) built in, with no webhook to run at all.

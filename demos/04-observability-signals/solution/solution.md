@@ -30,8 +30,10 @@ podinfo-6c84f9d7b8-rq4sv   1m           14Mi
 $ kubectl -n demo-signals logs -l app=podinfo --prefix --tail=3
 [pod/podinfo-6c84f9d7b8-h2nkc/podinfo] {"level":"debug","ts":"...","caller":"api/server.go","msg":"request completed","status":200,"path":"/"}
 [pod/podinfo-6c84f9d7b8-h2nkc/podinfo] {"level":"debug","ts":"...","caller":"api/server.go","msg":"request completed","status":500,"path":"/status/500"}
-[pod/podinfo-6c84f9d7b8-rq4sv/podinfo] {"level":"debug","ts":"...","caller":"api/server.go","msg":"request completed","status":200,"path":"/"}
+[pod/podinfo-6c84f9d7b8-h2nkc/podinfo] {"level":"debug","ts":"...","caller":"api/server.go","msg":"request completed","status":200,"path":"/"}
 ```
+
+`traffic.sh` sends its requests through a port-forward, which connects to a single Pod, so the request lines all come from one instance.
 
 The `--prefix` flag is doing real work here. Without it, two Pods' lines interleave with no way to tell them apart, which is the everyday argument for a log pipeline that attaches Pod and namespace labels centrally rather than leaving each team to do it.
 
@@ -56,7 +58,7 @@ There is nothing to log, because the container never ran. Events are the only si
 ```
 $ kubectl -n demo-signals events --for pod/typo
 LAST SEEN   TYPE      REASON      OBJECT      MESSAGE
-25s         Normal    Scheduled   Pod/typo    Successfully assigned demo-signals/typo to cnpa-control-plane
+25s         Normal    Scheduled   Pod/typo    Successfully assigned demo-signals/typo to cnpa-worker
 24s         Normal    Pulling     Pod/typo    Pulling image "ghcr.io/stefanprodan/podinfo:6.15"
 22s         Warning   Failed      Pod/typo    Failed to pull image "ghcr.io/stefanprodan/podinfo:6.15": not found
 22s         Warning   Failed      Pod/typo    Error: ErrImagePull

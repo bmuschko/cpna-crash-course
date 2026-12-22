@@ -19,7 +19,7 @@ workspaces   ws           platform.example.com/v1alpha1     false        Workspa
 
 ## Validation comes for free
 
-`bad-request.yaml` asks for 64 CPUs, which the schema does not allow. The API server rejects it at admission, loudly, before anything else in the system is involved.
+`bad-request.yaml` asks for 64 CPUs, which the schema does not allow. The API server rejects it during schema validation, loudly, before anything else in the system is involved.
 
 ```
 $ kubectl apply -f bad-request.yaml
@@ -114,7 +114,7 @@ Say why `apply` is the right verb here. Unchanged objects produce `unchanged` an
 
 ## Deletion cascades
 
-Every object the controller creates carries an `ownerReferences` entry pointing at the `Workspace`. Deleting the `Workspace` makes Kubernetes garbage collection remove the namespace and everything in it.
+The namespace the controller creates carries an `ownerReferences` entry pointing at the `Workspace`. Deleting the `Workspace` makes Kubernetes garbage collection remove the namespace, and deleting the namespace removes the quota, limit range, and role binding inside it.
 
 ```
 $ kubectl delete workspace team-a

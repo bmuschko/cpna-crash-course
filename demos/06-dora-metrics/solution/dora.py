@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Computes the four DORA metrics from a CSV of production deployments."""
+"""Computes the five DORA metrics from a CSV of production deployments."""
 import csv
 import statistics
 import sys
@@ -16,7 +16,8 @@ def load(path):
         return [dict(r, committed_at=ts(r["committed_at"]), deployed_at=ts(r["deployed_at"]),
                      failed=r["failed"] == "yes",
                      restored_at=ts(r["restored_at"]) if r["restored_at"] else None,
-                     on_platform=r["on_platform"] == "yes") for r in csv.DictReader(f)]
+                     on_platform=r["on_platform"] == "yes",
+                     rework=r["rework"] == "yes") for r in csv.DictReader(f)]
 
 
 def hours(delta):
@@ -37,6 +38,7 @@ def metrics(rows, weeks):
         "lead": statistics.median(hours(r["deployed_at"] - r["committed_at"]) for r in rows),
         "cfr": len(failed) / len(rows),
         "recovery": statistics.median(hours(r["restored_at"] - r["deployed_at"]) for r in failed) if failed else 0.0,
+        "rework": sum(r["rework"] for r in rows) / len(rows),
     }
 
 
@@ -52,16 +54,16 @@ def main(path):
         ("Non-adopters, same period", [r for r in rows if r["service"] not in adopters and r["deployed_at"] >= cutover], after_w),
     ]
     print(f"{len(rows)} production deployments, {first:%Y-%m-%d} to {last:%Y-%m-%d}, platform cutover {cutover:%Y-%m-%d}\n")
-    print(f"{'Group':<27}{'Deploys/wk':>11}{'Lead time':>12}{'Fail rate':>11}{'Recovery':>11}")
+    print(f"{'Group':<27}{'Deploys/wk':>11}{'Lead time':>12}{'Recovery':>11}{'Fail rate':>11}{'Rework':>9}")
     results = {}
     for name, rs, weeks in groups:
         m = metrics(rs, weeks)
         results[name] = m
-        print(f"{name:<27}{m['freq']:>11.1f}{span(m['lead']):>12}{m['cfr']:>11.0%}{span(m['recovery']):>11}")
+        print(f"{name:<27}{m['freq']:>11.1f}{span(m['lead']):>12}{span(m['recovery']):>11}{m['cfr']:>11.0%}{m['rework']:>9.0%}")
     b, a, n = (results[g[0]] for g in groups)
-    print(f"\nThroughput: {a['freq'] / b['freq']:.1f}x deploys per service, lead time {b['lead'] / a['lead']:.1f}x shorter")
-    print(f"Stability: fail rate {b['cfr']:.0%} to {a['cfr']:.0%}, recovery {b['recovery'] / a['recovery']:.1f}x faster")
-    print(f"Control group: non-adopters deploy {n['freq']:.1f}/wk with a {n['cfr']:.0%} fail rate")
+    print(f"\nThroughput: {a['freq'] / b['freq']:.1f}x deploys per service, lead time {b['lead'] / a['lead']:.1f}x shorter, recovery {b['recovery'] / a['recovery']:.1f}x faster")
+    print(f"Instability: fail rate {b['cfr']:.0%} to {a['cfr']:.0%}, rework rate {b['rework']:.0%} to {a['rework']:.0%}")
+    print(f"Control group: non-adopters deploy {n['freq']:.1f}/wk with a {n['cfr']:.0%} fail rate and a {n['rework']:.0%} rework rate")
 
 
 if __name__ == "__main__":
