@@ -11,7 +11,16 @@ $ ./init-repo.sh https://github.com/<you>/cnpa-gitops.git
 Seeded /Users/you/cnpa-gitops and pushed to https://github.com/<you>/cnpa-gitops.git
 ```
 
-`setup/up.sh` then installs Argo CD and applies [`applications.yaml`](../applications.yaml), which creates one Application per environment. Each one points at its own overlay directory and has `selfHeal: true` and `prune: true` enabled. One branch, one directory per environment, not a branch per environment.
+Export the same URL and run [`../setup/up.sh`](../../setup/up.sh). It creates the cluster if there is none and reuses it otherwise.
+
+```
+$ export GITOPS_REPO=https://github.com/<you>/cnpa-gitops.git
+$ ../setup/up.sh
+```
+
+The script installs Argo CD and applies [`applications.yaml`](../applications.yaml), which creates one Application per environment. Each one points at its own overlay directory and has `selfHeal: true` and `prune: true` enabled. One branch, one directory per environment, not a branch per environment.
+
+Run [`../setup/preflight.sh`](../../setup/preflight.sh) and check that the three `podinfo` lines and the GitOps clone line say `PASS`. The `demo-reconcile` line fails if demo 1 has already run, which is fine here.
 
 ## Watch the environments
 
