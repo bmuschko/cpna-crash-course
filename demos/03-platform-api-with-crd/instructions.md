@@ -16,6 +16,8 @@
 This demo makes the exam's favorite D4 distinction concrete: a CustomResourceDefinition adds a noun to the Kubernetes API and nothing else. The `Workspace` type gives you an endpoint, storage, schema validation, RBAC, `kubectl`, and audit logs for free. It gives you no behavior at all. Behavior arrives only when a controller starts watching those objects, and the controller in this demo is forty lines of bash, which is the point: the pattern is small, the operator is what you build on top of it.
 
 > [!NOTE]
+> This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.
+>
 > Stop the controller with Ctrl+C in tab 2 before moving on, or [`../setup/reset.sh`](../setup/reset.sh) will have to do it for you.
 
 1. Register the `Workspace` CustomResourceDefinition in [`workspace-crd.yaml`](workspace-crd.yaml).

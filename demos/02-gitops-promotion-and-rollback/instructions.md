@@ -16,7 +16,13 @@
 This demo picks up exactly where demo 1 left off. The same imperative scale is applied to production, but this time a GitOps controller is watching, so the drift corrects itself within seconds and nobody touches the cluster. Promotion and rollback then happen entirely through Git commits, which makes `git log` the audit trail for what production is running and why.
 
 > [!NOTE]
-> This demo needs the one-time GitOps repository setup. Run [`init-repo.sh`](init-repo.sh) `<your-repo-url>` once, then [`../setup/up.sh`](../setup/up.sh) with `GITOPS_REPO` exported. See [demos/README.md](../README.md).
+> This demo needs a one-time setup, even if the cluster is already running from demo 1.
+>
+> 1. Create an empty public Git repository and seed it with [`./init-repo.sh <your-repo-url>`](init-repo.sh).
+> 2. Run `export GITOPS_REPO=<your-repo-url>`, then [`../setup/up.sh`](../setup/up.sh). It creates the cluster if there is none, reuses it otherwise, and adds the Argo CD Applications.
+> 3. Run [`../setup/preflight.sh`](../setup/preflight.sh) and check that the three `podinfo` lines and the GitOps clone line say `PASS`. The `demo-reconcile` line fails if demo 1 has already run, which is fine here.
+>
+> See [demos/README.md](../README.md) for the full setup.
 
 1. Start the environment watcher, [`watch.sh`](watch.sh), in the second terminal tab. It shows the image and ready replicas for dev, staging, and prod, plus the sync and health status of each Argo CD Application.
 2. Introduce the same drift as demo 1 by scaling the production Deployment down to one replica.

@@ -16,6 +16,8 @@
 The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to a D2 exam item, and it is also the only way to introduce a policy to a real organization without an incident.
 
 > [!NOTE]
+> This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.
+>
 > [`../setup/reset.sh`](../setup/reset.sh) removes the policy between sessions. If a GitOps demo runs after this one, make sure the policy is gone first, or the tag-based podinfo Pods that Argo CD rolls out will be rejected. The `argocd` namespace itself is excluded from the policy.
 
 1. Apply the policy in `Audit` mode from [`policy-audit.yaml`](policy-audit.yaml). It requires every container image to be pinned by digest.
