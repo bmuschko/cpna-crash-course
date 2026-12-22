@@ -5,9 +5,9 @@ nothing. Each demo has a slide in the deck with the same commands and a
 "watch for" list, so you can talk over the terminal or fall back to the slide if
 a demo misbehaves.
 
-Each folder holds an `instructions.md` with the tasks to be shown and a
-`solution/` directory with the manifests, the scripts, and a `solution.md` that
-walks the steps with expected output.
+Each folder holds an `instructions.md` with the tasks to be shown, the
+manifests and scripts those tasks use, and a `solution/solution.md` that walks
+the steps with expected output. Run the commands from the demo folder.
 
 | Demo | Section | Slot | Shows |
 |---|---|---|---|
@@ -34,7 +34,7 @@ curl, and python3. The scripts run on macOS and Linux with bash.
 2. Seed it. This copies the `podinfo` base and overlays into `~/cnpa-gitops`
    (override with `GITOPS_DIR`) and pushes it.
    ```bash
-   02-gitops-promotion-and-rollback/solution/init-repo.sh https://github.com/<you>/cnpa-gitops.git
+   02-gitops-promotion-and-rollback/init-repo.sh https://github.com/<you>/cnpa-gitops.git
    ```
 3. Create the cluster and install everything.
    ```bash

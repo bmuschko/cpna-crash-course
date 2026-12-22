@@ -1,8 +1,10 @@
 # Solution
 
+Run the commands from the demo folder, one level above this file.
+
 ## Metrics: how many, and how much
 
-`traffic.sh` port-forwards the service, sends 40 requests that return `200` and 10 that return `500`, then reads the app's own Prometheus endpoint.
+[`traffic.sh`](../traffic.sh) port-forwards the service, sends 40 requests that return `200` and 10 that return `500`, then reads the app's own Prometheus endpoint.
 
 ```
 $ ./traffic.sh

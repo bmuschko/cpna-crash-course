@@ -18,11 +18,11 @@ This demo makes the exam's favorite D4 distinction concrete: a CustomResourceDef
 > [!NOTE]
 > Stop the controller with Ctrl+C in tab 2 before moving on, or `setup/reset.sh` will have to do it for you.
 
-1. Register the `Workspace` CustomResourceDefinition.
-2. Apply a request that violates the schema and show it being rejected before any controller sees it.
-3. Apply a valid `Workspace` for `team-a`.
+1. Register the `Workspace` CustomResourceDefinition in [`workspace-crd.yaml`](workspace-crd.yaml).
+2. Apply [`bad-request.yaml`](bad-request.yaml), a request that violates the schema, and show it being rejected before any controller sees it.
+3. Apply a valid `Workspace` for `team-a` from [`team-a.yaml`](team-a.yaml).
 4. Show that the object is stored and listable, but no namespace exists.
-5. Start the controller in the second terminal tab.
+5. Start the controller, [`controller.sh`](controller.sh), in the second terminal tab.
 6. Show the namespace, resource quota, limit range, and role binding that appeared, and the object's status going to `Ready`.
 7. Delete the resource quota and watch the controller put it back on its next pass.
 8. Delete the `Workspace` object and show that the namespace goes with it.

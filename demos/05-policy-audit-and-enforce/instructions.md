@@ -18,9 +18,10 @@ The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the plat
 > [!NOTE]
 > `reset.sh` removes the policy between sessions. If a GitOps demo runs after this one, make sure the policy is gone first, or the tag-based podinfo Pods that Argo CD rolls out will be rejected. The `argocd` namespace itself is excluded from the policy.
 
-1. Apply the policy in `Audit` mode. It requires every container image to be pinned by digest.
+1. Apply the policy in `Audit` mode from [`policy-audit.yaml`](policy-audit.yaml). It requires every container image to be pinned by digest.
 2. Show the policy reports and the `FAIL` counts, and point out that nothing was blocked.
-3. Apply the identical policy with `Deny` instead of `Audit`.
+3. Apply the identical policy with `Deny` instead of `Audit` from [`policy-enforce.yaml`](policy-enforce.yaml).
 4. Try to run a Pod with a tagged image and show the rejection message.
 5. Read the image digest of a Pod that is already running.
 6. Run a Pod with that digest and show it being admitted.
+7. Delete the policy so later demos and rehearsals are not blocked.

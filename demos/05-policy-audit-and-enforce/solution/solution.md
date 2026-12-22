@@ -1,8 +1,10 @@
 # Solution
 
+Run the commands from the demo folder, one level above this file.
+
 ## Audit first
 
-`policy-audit.yaml` is a Kyverno `ValidatingPolicy` with `validationActions: [Audit]`. The rule is one CEL expression: every container image must contain `@sha256:`. Background scanning is enabled, so the policy evaluates workloads that were already running, not only new ones.
+[`policy-audit.yaml`](../policy-audit.yaml) is a Kyverno `ValidatingPolicy` with `validationActions: [Audit]`. The rule is one CEL expression: every container image must contain `@sha256:`. Background scanning is enabled, so the policy evaluates workloads that were already running, not only new ones.
 
 ```
 $ kubectl apply -f policy-audit.yaml
@@ -37,7 +39,7 @@ Message:  Pin images by digest. Found: ghcr.io/stefanprodan/podinfo:6.15.0
 
 ## Then enforce
 
-`policy-enforce.yaml` is byte-for-byte the same policy with `validationActions: [Deny]`. Applying it updates the existing object rather than creating a second one.
+[`policy-enforce.yaml`](../policy-enforce.yaml) is byte-for-byte the same policy with `validationActions: [Deny]`. Applying it updates the existing object rather than creating a second one.
 
 ```
 $ kubectl apply -f policy-enforce.yaml
@@ -69,6 +71,15 @@ pod/pinned created
 ```
 
 Same image, same bytes, admitted. The policy is not blocking the workload, it is blocking the ambiguity of a mutable tag.
+
+## Clean up
+
+Delete the policy before moving on. In `Deny` mode it rejects every tagged image in the application namespaces, including the replacement Pods that demo 1 relies on.
+
+```
+$ kubectl delete validatingpolicies.policies.kyverno.io require-pinned-images
+validatingpolicy.policies.kyverno.io "require-pinned-images" deleted
+```
 
 ## What to say at the end
 

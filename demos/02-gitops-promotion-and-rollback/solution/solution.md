@@ -1,15 +1,17 @@
 # Solution
 
+Run the commands from the demo folder, one level above this file.
+
 ## Setup, once before the course
 
-Create an empty **public** repository, for example `github.com/<you>/cnpa-gitops`. Public means Argo CD can pull it with no credentials, which keeps the demo short. Seed it with the `podinfo` base and the three overlays in this folder.
+Create an empty **public** repository, for example `github.com/<you>/cnpa-gitops`. Public means Argo CD can pull it with no credentials, which keeps the demo short. Seed it with the [`podinfo`](../podinfo) base and the three overlays in the demo folder.
 
 ```
 $ ./init-repo.sh https://github.com/<you>/cnpa-gitops.git
 Seeded /Users/you/cnpa-gitops and pushed to https://github.com/<you>/cnpa-gitops.git
 ```
 
-`setup/up.sh` then installs Argo CD and applies `applications.yaml`, which creates one Application per environment. Each one points at its own overlay directory and has `selfHeal: true` and `prune: true` enabled. One branch, one directory per environment, not a branch per environment.
+`setup/up.sh` then installs Argo CD and applies [`applications.yaml`](../applications.yaml), which creates one Application per environment. Each one points at its own overlay directory and has `selfHeal: true` and `prune: true` enabled. One branch, one directory per environment, not a branch per environment.
 
 ## Watch the environments
 

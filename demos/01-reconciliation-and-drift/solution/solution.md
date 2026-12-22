@@ -1,6 +1,8 @@
 # Solution
 
-Apply the manifest in `podinfo.yaml`. It declares the namespace and a Deployment with three replicas.
+Run the commands from the demo folder, one level above this file.
+
+Apply the manifest in [`podinfo.yaml`](../podinfo.yaml). It declares the namespace and a Deployment with three replicas.
 
 ```
 $ kubectl apply -f podinfo.yaml

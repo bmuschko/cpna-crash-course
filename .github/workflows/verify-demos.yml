@@ -106,7 +106,7 @@ jobs:
           git config --global user.name "CI"
 
           mkdir -p "$GITOPS_DIR"
-          cp -R demos/02-gitops-promotion-and-rollback/solution/podinfo "$GITOPS_DIR/"
+          cp -R demos/02-gitops-promotion-and-rollback/podinfo "$GITOPS_DIR/"
           cd "$GITOPS_DIR"
           git init -q -b main
           git add .
@@ -133,7 +133,7 @@ jobs:
           EOF
 
           sed "s#GITOPS_REPO#${GITOPS_REPO}#g" \
-            demos/02-gitops-promotion-and-rollback/solution/applications.yaml \
+            demos/02-gitops-promotion-and-rollback/applications.yaml \
             | kubectl apply -f -
 
       - name: Wait for Argo CD Applications to sync
@@ -158,7 +158,7 @@ jobs:
       # ── Demo 1: Reconciliation and Drift ──────────────────────────────
 
       - name: "Demo 1: Apply desired state"
-        working-directory: demos/01-reconciliation-and-drift/solution
+        working-directory: demos/01-reconciliation-and-drift
         run: |
           kubectl apply -f podinfo.yaml
           kubectl -n demo-reconcile rollout status deploy/podinfo --timeout=60s
@@ -178,7 +178,7 @@ jobs:
           [[ "$count" -eq 3 ]] || { echo "FAIL: expected 3 pods after reconciliation"; exit 1; }
 
       - name: "Demo 1: Imperative scale causes drift"
-        working-directory: demos/01-reconciliation-and-drift/solution
+        working-directory: demos/01-reconciliation-and-drift
         run: |
           kubectl -n demo-reconcile scale deploy/podinfo --replicas=1
           sleep 5
@@ -196,7 +196,7 @@ jobs:
           echo "Drift detected in diff output"
 
       - name: "Demo 1: Reapply removes drift"
-        working-directory: demos/01-reconciliation-and-drift/solution
+        working-directory: demos/01-reconciliation-and-drift
         run: |
           kubectl apply -f podinfo.yaml
           sleep 3
@@ -233,7 +233,7 @@ jobs:
           done
 
       - name: "Demo 2: Promote 6.15.0 to staging"
-        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        working-directory: demos/02-gitops-promotion-and-rollback
         run: |
           ./promote.sh staging 6.15.0
 
@@ -255,7 +255,7 @@ jobs:
           done
 
       - name: "Demo 2: Promote 6.15.0 to prod"
-        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        working-directory: demos/02-gitops-promotion-and-rollback
         run: |
           ./promote.sh prod 6.15.0
 
@@ -277,7 +277,7 @@ jobs:
           done
 
       - name: "Demo 2: Rollback prod"
-        working-directory: demos/02-gitops-promotion-and-rollback/solution
+        working-directory: demos/02-gitops-promotion-and-rollback
         run: |
           ./rollback.sh
 
@@ -314,7 +314,7 @@ jobs:
       # ── Demo 3: Platform API with CRD ─────────────────────────────────
 
       - name: "Demo 3: Register CRD and test validation"
-        working-directory: demos/03-platform-api-with-crd/solution
+        working-directory: demos/03-platform-api-with-crd
         run: |
           kubectl apply -f workspace-crd.yaml
 
@@ -329,7 +329,7 @@ jobs:
           echo "Bad request rejected by schema validation"
 
       - name: "Demo 3: Apply valid Workspace, verify no behavior"
-        working-directory: demos/03-platform-api-with-crd/solution
+        working-directory: demos/03-platform-api-with-crd
         run: |
           kubectl apply -f team-a.yaml
 
@@ -344,7 +344,7 @@ jobs:
           echo "Namespace team-a does not exist (CRD stores, does not act)"
 
       - name: "Demo 3: Start controller and verify resources"
-        working-directory: demos/03-platform-api-with-crd/solution
+        working-directory: demos/03-platform-api-with-crd
         run: |
           bash controller.sh &
           CTRL_PID=$!
@@ -391,7 +391,7 @@ jobs:
       # ── Demo 4: Observability Signals ──────────────────────────────────
 
       - name: "Demo 4: Deploy app and send traffic"
-        working-directory: demos/04-observability-signals/solution
+        working-directory: demos/04-observability-signals
         run: |
           kubectl apply -f podinfo.yaml
           kubectl -n demo-signals rollout status deploy/podinfo --timeout=60s
@@ -443,7 +443,7 @@ jobs:
       # ── Demo 5: Policy Audit and Enforce ───────────────────────────────
 
       - name: "Demo 5: Audit mode reports violations"
-        working-directory: demos/05-policy-audit-and-enforce/solution
+        working-directory: demos/05-policy-audit-and-enforce
         run: |
           kubectl apply -f policy-audit.yaml
 
@@ -469,7 +469,7 @@ jobs:
           echo "Audit mode reported violations without blocking"
 
       - name: "Demo 5: Enforce mode blocks tagged images"
-        working-directory: demos/05-policy-audit-and-enforce/solution
+        working-directory: demos/05-policy-audit-and-enforce
         run: |
           kubectl apply -f policy-enforce.yaml
 
@@ -491,12 +491,20 @@ jobs:
 
           kubectl -n demo-signals run pinned --image="$IMG"
           echo "Digest-pinned image admitted"
+
+      - name: "Demo 5: Delete the policy"
+        run: |
+          kubectl delete validatingpolicies.policies.kyverno.io require-pinned-images
+          if kubectl get validatingpolicies.policies.kyverno.io require-pinned-images 2>/dev/null; then
+            echo "FAIL: policy still present after delete"
+            exit 1
+          fi
           echo "Demo 5 PASSED"
 
       # ── Demo 6: DORA Metrics ───────────────────────────────────────────
 
       - name: "Demo 6: Compute DORA metrics"
-        working-directory: demos/06-dora-metrics/solution
+        working-directory: demos/06-dora-metrics
         run: |
           python3 dora.py deployments.csv | tee /tmp/dora.out
 

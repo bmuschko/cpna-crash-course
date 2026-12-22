@@ -6,7 +6,7 @@ In this course, trainer Benjamin Muschko reviews all six CNPA exam domains and h
 
 ## Demos
 
-Six instructor demos run on screen during the course. Each lives in its own numbered directory under [demos](./demos), with an `instructions.md` listing the tasks shown and a `solution` folder holding the manifests, the scripts, and a `solution.md` that walks the steps with expected output. See [demos/README.md](./demos/README.md) for the cluster setup.
+Six instructor demos run on screen during the course. Each lives in its own numbered directory under [demos](./demos), with an `instructions.md` listing the tasks shown, the manifests and scripts those tasks use, and a `solution/solution.md` that walks the steps with expected output. See [demos/README.md](./demos/README.md) for the cluster setup.
 
 * [Reconciliation and drift](./demos/01-reconciliation-and-drift)
 * [GitOps promotion and rollback](./demos/02-gitops-promotion-and-rollback)

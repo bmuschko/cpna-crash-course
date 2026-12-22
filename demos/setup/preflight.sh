@@ -20,6 +20,6 @@ check "GitOps clone present at \${GITOPS_DIR:-\$HOME/cnpa-gitops}" "[[ -d \${GIT
 if kubectl get ns demo-signals -o jsonpath='{.status.phase}' 2>/dev/null | grep -q Terminating; then
   echo "WAIT  demo-signals is still terminating; rerun in a minute"; ok=1
 else
-  kubectl apply -f ../04-observability-signals/solution/podinfo.yaml >/dev/null && echo "PASS  demo 4 app applied so metrics are warm by section 6"
+  kubectl apply -f ../04-observability-signals/podinfo.yaml >/dev/null && echo "PASS  demo 4 app applied so metrics are warm by section 6"
 fi
 exit $ok

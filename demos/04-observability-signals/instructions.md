@@ -16,9 +16,9 @@
 Three of the four signals, on one application, each answering a question the others cannot. Metrics say how many requests failed. Logs say what one instance saw. Events explain a Pod that never produced a log line at all, which is the moment the room usually remembers. Traces are deliberately absent from this cluster, and saying why is part of the demo.
 
 > [!NOTE]
-> `setup/preflight.sh` applies this app ahead of time so metrics-server has data by the time you reach section 6. If you skipped preflight, apply `solution/podinfo.yaml` and wait about a minute before running the demo.
+> `setup/preflight.sh` applies this app ahead of time so metrics-server has data by the time you reach section 6. If you skipped preflight, apply [`podinfo.yaml`](podinfo.yaml) and wait about a minute before running the demo.
 
-1. Send a mix of successful and failing requests, and show the request counters by status code.
+1. Send a mix of successful and failing requests with [`traffic.sh`](traffic.sh), and show the request counters by status code.
 2. Show resource usage for the same Pods.
 3. Show the most recent log lines from each Pod, prefixed so the room can see which instance said what.
 4. Create a Pod that references an image tag that does not exist.

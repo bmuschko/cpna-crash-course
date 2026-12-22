@@ -1,5 +1,7 @@
 # Solution
 
+Run the commands from the demo folder, one level above this file.
+
 ## Run it
 
 ```
@@ -18,7 +20,7 @@ Control group: non-adopters deploy 1.0/wk with a 38% fail rate and a 25% rework 
 
 ## What the data is
 
-`deployments.csv` has one row per production deployment with seven columns. The `rework` column marks an unplanned deployment made in response to a production incident.
+[`deployments.csv`](../deployments.csv) has one row per production deployment with seven columns. The `rework` column marks an unplanned deployment made in response to a production incident.
 
 ```
 service,committed_at,deployed_at,failed,restored_at,on_platform,rework

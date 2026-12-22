@@ -1,8 +1,10 @@
 # Solution
 
+Run the commands from the demo folder, one level above this file.
+
 ## Register the custom resource
 
-Apply `workspace-crd.yaml`. It defines a cluster-scoped `Workspace` type in the `platform.example.com` group, with a schema that constrains `cpu` to `2`, `4`, or `8` and `memory` to `4Gi`, `8Gi`, or `16Gi`, plus printer columns and a status subresource.
+Apply [`workspace-crd.yaml`](../workspace-crd.yaml). It defines a cluster-scoped `Workspace` type in the `platform.example.com` group, with a schema that constrains `cpu` to `2`, `4`, or `8` and `memory` to `4Gi`, `8Gi`, or `16Gi`, plus printer columns and a status subresource.
 
 ```
 $ kubectl apply -f workspace-crd.yaml
@@ -19,7 +21,7 @@ workspaces   ws           platform.example.com/v1alpha1     false        Workspa
 
 ## Validation comes for free
 
-`bad-request.yaml` asks for 64 CPUs, which the schema does not allow. The API server rejects it during schema validation, loudly, before anything else in the system is involved.
+[`bad-request.yaml`](../bad-request.yaml) asks for 64 CPUs, which the schema does not allow. The API server rejects it during schema validation, loudly, before anything else in the system is involved.
 
 ```
 $ kubectl apply -f bad-request.yaml
@@ -30,7 +32,7 @@ This is worth a sentence out loud. The platform team wrote a schema once and eve
 
 ## Apply a valid request
 
-`team-a.yaml` is what a developer would submit: one small object instead of a ticket.
+[`team-a.yaml`](../team-a.yaml) is what a developer would submit: one small object instead of a ticket.
 
 ```yaml
 apiVersion: platform.example.com/v1alpha1
@@ -65,7 +67,7 @@ Pause here. This is the slide's claim made real: a CRD adds a noun to the API, s
 
 ## Start the controller
 
-In the second tab, start `controller.sh`. It is a loop: list every `Workspace`, declare everything that workspace needs, set status, sleep three seconds, repeat.
+In the second tab, start [`controller.sh`](../controller.sh). It is a loop: list every `Workspace`, declare everything that workspace needs, set status, sleep three seconds, repeat.
 
 ```
 $ ./controller.sh

@@ -49,7 +49,7 @@ kubectl -n kube-system delete ds image-warmer >/dev/null
 
 if [[ -n "${GITOPS_REPO:-}" ]]; then
   echo "==> Argo CD Applications for $GITOPS_REPO"
-  sed "s#GITOPS_REPO#${GITOPS_REPO}#g" ../02-gitops-promotion-and-rollback/solution/applications.yaml | kubectl apply -f - >/dev/null
+  sed "s#GITOPS_REPO#${GITOPS_REPO}#g" ../02-gitops-promotion-and-rollback/applications.yaml | kubectl apply -f - >/dev/null
 else
   echo "GITOPS_REPO is not set, so the Argo CD Applications were skipped."
   echo "Export GITOPS_REPO=https://github.com/<you>/<repo>.git and rerun before demo 2."

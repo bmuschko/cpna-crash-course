@@ -18,7 +18,7 @@ The five DORA metrics computed from 130 sample production deployments, split thr
 > [!NOTE]
 > The expected output is printed on the slide as well, so this demo still works if the terminal is unavailable.
 
-1. Run the script against the sample deployment data.
+1. Run [`dora.py`](dora.py) against the sample deployment data in [`deployments.csv`](deployments.csv).
 2. Walk the three throughput columns, then the two instability columns, and name each metric's DORA definition as you go.
 3. Point out that the adopting services improved on all five at once, which is the finding that makes throughput and stability a false tradeoff.
 4. Point out the control group and say why it matters more than the before-and-after comparison.
