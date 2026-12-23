@@ -361,6 +361,13 @@ jobs:
           kubectl -n team-a get rolebinding team-edit || { echo "FAIL: rolebinding missing"; kill $CTRL_PID; exit 1; }
           echo "All resources created"
 
+          kubectl -n team-a run web --image=ghcr.io/stefanprodan/podinfo:6.15.0 \
+            || { echo "FAIL: Pod not admitted in team-a"; kill $CTRL_PID; exit 1; }
+          sleep 3
+          used=$(kubectl -n team-a get resourcequota compute -o jsonpath='{.status.used.requests\.cpu}')
+          [[ "$used" == "50m" ]] || { echo "FAIL: expected 50m CPU used, got '$used'"; kill $CTRL_PID; exit 1; }
+          echo "Pod counts against the quota: $used CPU"
+
           echo "Deleting resource quota to test reconciliation..."
           kubectl -n team-a delete resourcequota compute
           sleep 6

@@ -56,6 +56,6 @@ The `billing` service never adopted the platform. Over the same period after the
 
 This row is the one that makes the demo worth two minutes. Before-and-after on its own is weak evidence, because something else could explain it: a quieter quarter, a reorganization, a team that got more senior. A group that did not adopt, measured over the same window, removes most of those explanations. If you are ever asked to justify a platform investment with data, this is the shape the argument has to have.
 
-## What to say at the end
+## Key takeaways
 
 Measure outcomes for the people using the platform, not output from the platform team. Five DORA metrics say how delivery is going, and they say nothing about whether developers can stand the experience, which is what [SPACE](https://queue.acm.org/detail.cfm?id=3454124) and a regular satisfaction survey are for. A platform that doubles deployment frequency while everyone quietly hates using it is not succeeding, and no DORA number will tell you that.

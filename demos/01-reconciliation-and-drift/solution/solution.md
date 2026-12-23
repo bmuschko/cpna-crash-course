@@ -77,6 +77,6 @@ $ kubectl diff -f podinfo.yaml && echo "no drift"
 no drift
 ```
 
-## What to say at the end
+## Key takeaways
 
 Two different things both got called drift, and only one of them self-corrects. The deleted Pod came back because a controller owns that gap. The replica count did not, because the imperative command rewrote the desired state, so from the cluster's point of view there was no gap at all. Closing that second gap means putting the declaration somewhere the cluster watches, which is what a GitOps controller adds in demo 2.

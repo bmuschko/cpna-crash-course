@@ -71,6 +71,6 @@ LAST SEEN   TYPE      REASON      OBJECT      MESSAGE
 
 Say this out loud rather than skipping it. There is no trace in this demo, because a trace is the one signal you cannot get for free. It needs the application instrumented, usually with [OpenTelemetry](https://opentelemetry.io/), and it needs a backend such as Jaeger or Tempo to store and join the spans. This cluster deliberately runs neither, which keeps the demo to two minutes and makes the point that the platform supplying traces by default is a real engineering investment, not a checkbox.
 
-## What to say at the end
+## Key takeaways
 
 Four signals, four questions. How many and how much is metrics. What did this instance say is logs. Why is this object in this state is events. Where did the time go across services is traces. On the exam the words in the stem pick the signal, and the most common wrong answer is metrics for a question about one specific slow request.

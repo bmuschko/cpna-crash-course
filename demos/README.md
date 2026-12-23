@@ -7,7 +7,11 @@ a demo misbehaves.
 
 Each folder holds an `instructions.md` with the tasks to be shown, the
 manifests and scripts those tasks use, and a `solution/solution.md` that walks
-the steps with expected output. Run the commands from the demo folder.
+the steps with expected output.
+
+Run the setup commands on this page from the `demos` directory. Run the commands
+in a `solution.md` from that demo's own folder, for example
+`demos/01-reconciliation-and-drift`.
 
 | Demo | Section | Slot | Shows |
 |---|---|---|---|
@@ -50,8 +54,8 @@ setup/preflight.sh   # ten minutes before start: every line should say PASS
 ```
 
 Terminal: large font (at least 20 pt), light theme to match the slides, prompt
-shortened to `$ `. Open two tabs, both `cd`'d into this directory. Tab 2 is for
-watchers and the controller. Close everything else that could notify.
+shortened to `$ `. Open two tabs, and `cd` both into the folder of each demo as you
+reach it. Tab 2 is for watchers and the controller. Close everything else that could notify.
 
 ## If a demo fails live
 

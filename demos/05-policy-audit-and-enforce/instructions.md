@@ -13,7 +13,7 @@
 </p>
 </details>
 
-The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to a D2 exam item, and it is also the only way to introduce a policy to a real organization without an incident.
+The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to an item in exam domain 2, [Platform Observability, Security, and Conformance](../../resources.md), and it is also the only way to introduce a policy to a real organization without an incident.
 
 > [!NOTE]
 > This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.

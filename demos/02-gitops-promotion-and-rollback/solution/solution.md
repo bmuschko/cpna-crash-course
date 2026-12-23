@@ -115,7 +115,7 @@ b03af52 Promote podinfo 6.15.0 to prod
 a1b2c3d Add podinfo base and dev, staging, prod overlays
 ```
 
-## What to say at the end
+## Key takeaways
 
 Demos 1 and 2 made the same imperative change and got opposite results. The difference is where the desired state lives, and whether something keeps enforcing it.
 

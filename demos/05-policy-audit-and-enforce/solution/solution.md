@@ -81,6 +81,6 @@ $ kubectl delete validatingpolicies.policies.kyverno.io require-pinned-images
 validatingpolicy.policies.kyverno.io "require-pinned-images" deleted
 ```
 
-## What to say at the end
+## Key takeaways
 
 Conformance means being able to prove that what is running matches the rules, which includes the things that were already there before the rule existed. Audit mode is how you find those. Two more points worth naming: this is a `ValidatingPolicy` from `policies.kyverno.io/v1`, Kyverno's CEL-based type, and the older `ClusterPolicy` has been deprecated since Kyverno 1.17 and is scheduled for removal in 1.20. And if your rules are simple enough, Kubernetes has [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) built in, with no webhook to run at all.
