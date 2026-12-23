@@ -2,6 +2,8 @@
 
 Run the commands from the demo folder, one level above this file.
 
+Some teams have been using the platform for eight weeks, and finance asks whether it was worth the money. "Developers like it" is not enough of an answer. In this demo, the platform team compares how those teams deliver software before and after adopting the platform, and checks the result against a service that never adopted it.
+
 ## Run it
 
 ```

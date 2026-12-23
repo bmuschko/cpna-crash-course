@@ -13,7 +13,9 @@
 </p>
 </details>
 
-Three of the four signals, on one application, each answering a question the others cannot. Metrics say how many requests failed. Logs say what one instance saw. Events explain a Pod that never produced a log line at all, which is the moment the room usually remembers. Traces are deliberately absent from this cluster, and saying why is part of the demo.
+Users report errors in an app, and the team on call has to find out what is going on. First it needs to know how many requests fail, then what an affected instance logged. It rushes out a fix, but the new Pod never starts and has no logs at all. Each question needs a different signal, and this demo walks through them in that order.
+
+The demo covers three of the four signals, on one application, each answering a question the others cannot. Metrics say how many requests failed. Logs say what one instance saw. Events explain a Pod that never produced a log line at all, which is the moment the room usually remembers. Traces are deliberately absent from this cluster, and saying why is part of the demo.
 
 > [!NOTE]
 > This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.
@@ -23,7 +25,7 @@ Three of the four signals, on one application, each answering a question the oth
 1. Send a mix of successful and failing requests with [`traffic.sh`](traffic.sh), and show the request counters by status code.
 2. Show resource usage for the same Pods.
 3. Show the most recent log lines from each Pod, prefixed so the room can see which instance said what.
-4. Create a Pod that references an image tag that does not exist.
+4. Roll out the "fix": create a Pod that references an image tag that does not exist.
 5. Ask for that Pod's logs and show that there are none.
 6. Show the events for the Pod, which explain exactly why.
 7. Say what is missing and why: traces need instrumentation plus a backend.

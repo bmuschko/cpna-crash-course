@@ -2,6 +2,8 @@
 
 Run the commands from the demo folder, one level above this file.
 
+The security team wants every container image pinned by digest, so that nobody can swap what is behind a tag. Enforcing that today could block deployments across the company, and nobody knows how many running apps break the rule. In this demo, the platform team first measures the impact without blocking anything, and only then turns enforcement on.
+
 ## Audit first
 
 [`policy-audit.yaml`](../policy-audit.yaml) is a Kyverno `ValidatingPolicy` with `validationActions: [Audit]`. The rule is one CEL expression: every container image must contain `@sha256:`. Background scanning is enabled, so the policy evaluates workloads that were already running, not only new ones.

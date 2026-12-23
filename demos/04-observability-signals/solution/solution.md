@@ -2,6 +2,8 @@
 
 Run the commands from the demo folder, one level above this file.
 
+Users report errors in an app, and the team on call has to find out what is going on. First it needs to know how many requests fail, then what an affected instance logged. It rushes out a fix, but the new Pod never starts and has no logs at all. Each question needs a different signal, and this demo walks through them in that order.
+
 ## Metrics: how many, and how much
 
 [`traffic.sh`](../traffic.sh) port-forwards the service, sends 40 requests that return `200` and 10 that return `500`, then reads the app's own Prometheus endpoint.
@@ -41,7 +43,7 @@ The `--prefix` flag is doing real work here. Without it, two Pods' lines interle
 
 ## Events: why a Pod produced nothing
 
-Create a Pod with an image tag that does not exist. `6.15` is a plausible typo for `6.15.0`.
+The team rushes out its fix and mistypes the image tag, `6.15` instead of `6.15.0`. That tag does not exist.
 
 ```
 $ kubectl -n demo-signals run typo --image=ghcr.io/stefanprodan/podinfo:6.15

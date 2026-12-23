@@ -13,7 +13,9 @@
 </p>
 </details>
 
-The five DORA metrics computed from 130 sample production deployments, split three ways: the adopting services before the platform, the same services after, and a control group that never adopted. This is the only demo that needs no cluster, so it also works as a slide if you are short on time. The point is not the numbers, it is the shape of an argument that survives a skeptical finance review.
+Some teams have been using the platform for eight weeks, and finance asks whether it was worth the money. "Developers like it" is not enough of an answer. In this demo, the platform team compares how those teams deliver software before and after adopting the platform, and checks the result against a service that never adopted it.
+
+The demo computes the five DORA metrics from 130 sample production deployments, split three ways: the adopting services before the platform, the same services after, and a control group that never adopted. This is the only demo that needs no cluster, so it also works as a slide if you are short on time. The point is not the numbers, it is the shape of an argument that survives a skeptical finance review.
 
 > [!NOTE]
 > The expected output is printed on the slide as well, so this demo still works if the terminal is unavailable.

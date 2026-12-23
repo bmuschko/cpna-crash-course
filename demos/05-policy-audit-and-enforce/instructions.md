@@ -13,7 +13,9 @@
 </p>
 </details>
 
-The same policy, twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to an item in exam domain 2, [Platform Observability, Security, and Conformance](../../resources.md), and it is also the only way to introduce a policy to a real organization without an incident.
+The security team wants every container image pinned by digest, so that nobody can swap what is behind a tag. Enforcing that today could block deployments across the company, and nobody knows how many running apps break the rule. In this demo, the platform team first measures the impact without blocking anything, and only then turns enforcement on.
+
+The demo applies the same policy twice: once in `Audit` and once in `Deny`. Audit tells the platform team exactly which existing workloads would break, without breaking any of them. Only then does the policy move to enforcement. This two-step rollout is the answer to an item in exam domain 2, [Platform Observability, Security, and Conformance](../../resources.md), and it is also the only way to introduce a policy to a real organization without an incident.
 
 > [!NOTE]
 > This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.
