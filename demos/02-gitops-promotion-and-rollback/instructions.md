@@ -13,7 +13,7 @@
 </p>
 </details>
 
-This demo picks up exactly where demo 1 left off. The same imperative scale is applied to production, but this time a GitOps controller is watching, so the drift corrects itself within seconds and nobody touches the cluster. Promotion and rollback then happen entirely through Git commits, which makes `git log` the audit trail for what production is running and why.
+This demo repeats the imperative scale from demo 1 and gets the opposite result. In demo 1 the source of truth was the object in the Kubernetes API, so the change stayed. Here it is a Git repository, and Argo CD keeps the API object matching it, so the drift corrects itself within seconds. Promotion and rollback then happen entirely through Git commits, which makes `git log` the audit trail for what production is running and why.
 
 > [!NOTE]
 > This demo needs a one-time setup of the cluster and a GitOps repository, even if you have already run demo 1. Follow [Setup, once before the course](solution/solution.md#setup-once-before-the-course) in the solution.

@@ -117,6 +117,16 @@ a1b2c3d Add podinfo base and dev, staging, prod overlays
 
 ## What to say at the end
 
+Demos 1 and 2 made the same imperative change and got opposite results. The difference is where the desired state lives, and whether something keeps enforcing it.
+
+| | Demo 1: plain Kubernetes | Demo 2: GitOps with Argo CD |
+|---|---|---|
+| Source of truth | The object in the Kubernetes API | The Git repository |
+| After scaling to one replica | Stays at one | Returns to three within seconds |
+| Who fixes the drift | You, with `kubectl diff` and `kubectl apply` | Argo CD, because `selfHeal` is on |
+| How you make a change | Run `kubectl` against the cluster | Commit to Git |
+| Record of changes | None in Git | `git log` |
+
 Everything the room just watched happened through two mechanisms and no third one. A controller inside the cluster pulls desired state from Git and continuously reconciles it, and every intentional change to that desired state is a reviewable commit. That gives you the four [OpenGitOps](https://opengitops.dev/) principles in practice, a smaller blast radius because the CI system never held cluster credentials, and a history that answers "what was running in production on Tuesday, and who decided that" without a separate audit tool.
 
 ## Optional: the Argo CD UI

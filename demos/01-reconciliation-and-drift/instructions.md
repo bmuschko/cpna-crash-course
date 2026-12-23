@@ -13,7 +13,7 @@
 </p>
 </details>
 
-This demo shows the reconciliation loop doing its job, and then shows the one thing it will not do for you. A deleted Pod comes back because a controller compares desired state with observed state. An imperative `kubectl scale` does not come back, because it changed the desired state itself. Only a diff against the declared file reveals that second kind of drift, which is exactly the gap GitOps closes in demo 2.
+This demo shows what Kubernetes corrects on its own and what it does not. A deleted Pod comes back, because a controller compares the desired state in the API with what is running. An imperative `kubectl scale` is not corrected, because it changes that desired state itself, and Kubernetes knows nothing about the file on your laptop. Only a diff against the declared file reveals this kind of drift. Demo 2 closes that gap with GitOps.
 
 > [!NOTE]
 > Run [`../setup/up.sh`](../setup/up.sh) once. Before every session, run [`../setup/reset.sh`](../setup/reset.sh) and then [`../setup/preflight.sh`](../setup/preflight.sh), and check that every line says `PASS`. See [demos/README.md](../README.md) for the full setup.
