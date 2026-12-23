@@ -2,6 +2,8 @@
 
 Run the commands from the demo folder, one level above this file.
 
+A team runs its app with three replicas, as declared in a file. When a Pod dies, Kubernetes replaces it and nobody has to do anything. Then someone scales the app down to one replica by hand and forgets to undo it. Kubernetes does not step in, and the team only finds out by comparing the cluster with the file.
+
 Apply the manifest in [`podinfo.yaml`](../podinfo.yaml). It declares the namespace and a Deployment with three replicas.
 
 ```

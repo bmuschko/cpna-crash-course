@@ -2,6 +2,8 @@
 
 Run the commands from the demo folder, one level above this file.
 
+After the forgotten change in demo 1, the team moves its declaration to Git and lets Argo CD apply it. Someone scales production down by hand again, and this time it is undone within seconds. Later the team releases a new version to staging and then to production, where it causes errors. The team rolls it back with a Git commit.
+
 ## Setup, once before the course
 
 Create an empty **public** repository, for example `github.com/<you>/cnpa-gitops`. Public means Argo CD can pull it with no credentials, which keeps the demo short. Seed it with the [`podinfo`](../podinfo) base and the three overlays in the demo folder.

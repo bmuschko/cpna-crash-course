@@ -13,6 +13,8 @@
 </p>
 </details>
 
+A team runs its app with three replicas, as declared in a file. When a Pod dies, Kubernetes replaces it and nobody has to do anything. Then someone scales the app down to one replica by hand and forgets to undo it. Kubernetes does not step in, and the team only finds out by comparing the cluster with the file.
+
 This demo shows what Kubernetes corrects on its own and what it does not. A deleted Pod comes back, because a controller compares the desired state in the API with what is running. An imperative `kubectl scale` is not corrected, because it changes that desired state itself, and Kubernetes knows nothing about the file on your laptop. Only a diff against the declared file reveals this kind of drift. Demo 2 closes that gap with GitOps.
 
 > [!NOTE]

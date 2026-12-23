@@ -13,6 +13,8 @@
 </p>
 </details>
 
+After the forgotten change in demo 1, the team moves its declaration to Git and lets Argo CD apply it. Someone scales production down by hand again, and this time it is undone within seconds. Later the team releases a new version to staging and then to production, where it causes errors. The team rolls it back with a Git commit.
+
 This demo repeats the imperative scale from demo 1 and gets the opposite result. In demo 1 the source of truth was the object in the Kubernetes API, so the change stayed. Here it is a Git repository, and Argo CD keeps the API object matching it, so the drift corrects itself within seconds. Promotion and rollback then happen entirely through Git commits, which makes `git log` the audit trail for what production is running and why.
 
 > [!NOTE]
