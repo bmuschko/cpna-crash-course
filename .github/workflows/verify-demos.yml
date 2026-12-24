@@ -497,7 +497,8 @@ jobs:
           [[ "$IMG" == *"@sha256:"* ]] || { echo "FAIL: imageID missing digest"; exit 1; }
 
           kubectl -n demo-signals run pinned --image="$IMG"
-          echo "Digest-pinned image admitted"
+          kubectl -n demo-signals wait --for=condition=Ready pod/pinned --timeout=60s
+          echo "Digest-pinned image admitted and running"
 
       - name: "Demo 5: Delete the policy"
         run: |

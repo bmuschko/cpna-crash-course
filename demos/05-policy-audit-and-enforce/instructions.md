@@ -27,5 +27,5 @@ The demo applies the same policy twice: once in `Audit` and once in `Deny`. Audi
 3. Apply the identical policy with `Deny` instead of `Audit` from [`policy-enforce.yaml`](policy-enforce.yaml).
 4. Try to run a Pod with a tagged image and show the rejection message.
 5. Read the image digest of a Pod that is already running.
-6. Run a Pod with that digest and show it being admitted.
+6. Run a Pod with that digest and show that it is admitted and running.
 7. Delete the policy so later demos and rehearsals are not blocked.

@@ -72,6 +72,18 @@ $ kubectl -n demo-signals run pinned --image="$IMG"
 pod/pinned created
 ```
 
+Being admitted does not mean the Pod runs, so check the namespace.
+
+```
+$ kubectl -n demo-signals get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+pinned                     1/1     Running   0          42s
+podinfo-86dbc4c7b5-c59zk   1/1     Running   0          8m4s
+podinfo-86dbc4c7b5-z5kq7   1/1     Running   0          8m4s
+```
+
+The `pinned` Pod is running and there is no `tagged` Pod. The two `podinfo` Pods use a tag and keep running, because the policy only checks requests to the API server and does not stop Pods that are already there. If one of them were deleted now, its replacement would be rejected.
+
 Same image, same bytes, admitted. The policy is not blocking the workload, it is blocking the ambiguity of a mutable tag.
 
 ## Clean up
