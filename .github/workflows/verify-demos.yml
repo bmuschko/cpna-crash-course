@@ -514,7 +514,7 @@ jobs:
       - name: "Demo 6: Compute DORA metrics"
         working-directory: demos/06-dora-metrics
         run: |
-          python3 dora.py deployments.csv | tee /tmp/dora.out
+          ./dora.sh deployments.csv | tee /tmp/dora.out
 
           grep -q '130 production deployments' /tmp/dora.out \
             || { echo "FAIL: expected 130 deployments"; exit 1; }

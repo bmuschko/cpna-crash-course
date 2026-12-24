@@ -7,7 +7,7 @@
 * Course section: 7, Developer Experience and Measuring the Platform<br>
 * Exam domain: [6, Measuring your Platform](../../resources.md) (DORA Metrics for Platform Initiatives)<br>
 * Slot: 2 minutes<br>
-* Requires: `python3` only, no cluster<br>
+* Requires: `bash` only, no cluster<br>
 * Terminal tabs: 1<br>
 * Documentation: [DORA metrics](https://dora.dev/guides/dora-metrics/), [Accelerate](https://itrevolution.com/product/accelerate/), [SPACE framework](https://queue.acm.org/detail.cfm?id=3454124)
 
@@ -21,7 +21,7 @@ The demo computes the five DORA metrics from 130 sample production deployments, 
 > [!NOTE]
 > The expected output is printed on the slide as well, so this demo still works if the terminal is unavailable.
 
-1. Run [`dora.py`](dora.py) against the sample deployment data in [`deployments.csv`](deployments.csv).
+1. Run [`dora.sh`](dora.sh) against the sample deployment data in [`deployments.csv`](deployments.csv).
 2. Walk the three throughput columns, then the two instability columns, and name each metric's DORA definition as you go.
 3. Point out that the adopting services improved on all five at once, which is the finding that makes throughput and stability a false tradeoff.
 4. Point out the control group and say why it matters more than the before-and-after comparison.

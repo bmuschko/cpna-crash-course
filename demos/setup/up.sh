@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 source ./versions.env
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing '$1'. Install it and rerun." >&2; exit 1; }; }
-need docker; need kind; need kubectl; need git; need python3
+need docker; need kind; need kubectl; need git
 
 found="$(kind version | awk '{print $2}')"
 [[ "$found" == "$KIND_VERSION" ]] || echo "Note: tested with kind $KIND_VERSION, found $found."

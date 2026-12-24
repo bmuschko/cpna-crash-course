@@ -7,7 +7,7 @@ Some teams have been using the platform for eight weeks, and finance asks whethe
 ## Run it
 
 ```
-$ python3 dora.py deployments.csv
+$ ./dora.sh deployments.csv
 130 production deployments, 2026-01-05 to 2026-04-27, platform cutover 2026-03-02
 
 Group                       Deploys/wk   Lead time   Recovery  Fail rate   Rework

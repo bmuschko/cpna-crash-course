@@ -31,7 +31,7 @@ node image, metrics-server v0.9.0, Argo CD v3.5.3, Kyverno v1.19.1, and podinfo
 ## One-time setup (about 10 minutes)
 
 Needs Docker (4 CPUs and 8 GB of memory for Docker Desktop), kind, kubectl, git,
-curl, and python3. The scripts run on macOS and Linux with bash.
+and curl. The scripts run on macOS and Linux with bash.
 
 1. Create an empty **public** repository, for example `github.com/<you>/cnpa-gitops`.
    Public means Argo CD can pull it without credentials.
