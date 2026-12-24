@@ -61,3 +61,5 @@ This row is the one that makes the demo worth two minutes. Before-and-after on i
 ## Key takeaways
 
 Measure outcomes for the people using the platform, not output from the platform team. Five DORA metrics say how delivery is going, and they say nothing about whether developers can stand the experience, which is what [SPACE](https://queue.acm.org/detail.cfm?id=3454124) and a regular satisfaction survey are for. A platform that doubles deployment frequency while everyone quietly hates using it is not succeeding, and no DORA number will tell you that.
+
+The CSV file stands in for data that a real platform collects automatically. [Apache DevLake](https://devlake.apache.org/) is an open source tool that does this. It installs into a Kubernetes cluster with Helm, reads deployments from tools such as Argo CD, GitHub, and GitLab, combines them with incident data, and shows the results in ready-made [DORA dashboards](https://devlake.apache.org/docs/DORA/).
