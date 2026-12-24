@@ -5,6 +5,7 @@
 <p>
 
 * Course section: 7, Developer Experience and Measuring the Platform<br>
+* Exam domain: [6, Measuring your Platform](../../resources.md) (DORA Metrics for Platform Initiatives)<br>
 * Slot: 2 minutes<br>
 * Requires: `python3` only, no cluster<br>
 * Terminal tabs: 1<br>

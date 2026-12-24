@@ -5,6 +5,7 @@
 <p>
 
 * Course section: 4, Continuous Integration, Continuous Delivery, and GitOps<br>
+* Exam domains: [3, Continuous Delivery and Platform Engineering](../../resources.md) (GitOps Basics and Workflows, GitOps for Application Environments) and [1, Platform Engineering Core Fundamentals](../../resources.md) (Continuous Delivery and GitOps)<br>
 * Slot: 3.5 minutes<br>
 * Namespaces: `podinfo-dev`, `podinfo-staging`, `podinfo-prod`, `argocd`<br>
 * Terminal tabs: 2<br>

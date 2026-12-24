@@ -5,6 +5,7 @@
 <p>
 
 * Course section: 5, Platform APIs and Provisioning Infrastructure<br>
+* Exam domain: [4, Platform APIs and Provisioning Infrastructure](../../resources.md) (APIs for Self-Service Platforms, Kubernetes Operator Pattern for Integration)<br>
 * Slot: 3 minutes<br>
 * Scope: cluster-scoped `Workspace` resources, namespace `team-a`<br>
 * Terminal tabs: 2<br>
@@ -15,7 +16,7 @@
 
 A new team needs a place to run its app on a shared cluster: a namespace with a resource quota, default limits, and access for the team. Normally it files a ticket and an administrator creates all of that by hand. In this demo, the team submits one small `Workspace` object instead, and a controller does the administrator's work.
 
-This demo covers a favorite topic of exam domain 4, [Platform APIs and Provisioning Infrastructure](../../resources.md): the difference between a custom resource and the controller behind it. A CustomResourceDefinition adds a noun to the Kubernetes API and nothing else. The `Workspace` type gives you an endpoint, storage, schema validation, RBAC, `kubectl`, and audit logs for free. It gives you no behavior at all. Behavior arrives only when a controller starts watching those objects, and the controller in this demo is forty lines of bash, which is the point: the pattern is small, the operator is what you build on top of it.
+This demo covers a favorite exam topic: the difference between a custom resource and the controller behind it. A CustomResourceDefinition adds a noun to the Kubernetes API and nothing else. The `Workspace` type gives you an endpoint, storage, schema validation, RBAC, `kubectl`, and audit logs for free. It gives you no behavior at all. Behavior arrives only when a controller starts watching those objects, and the controller in this demo is forty lines of bash, which is the point: the pattern is small, the operator is what you build on top of it.
 
 > [!NOTE]
 > This demo needs the running cluster. See [demos/README.md](../README.md) for the full setup.

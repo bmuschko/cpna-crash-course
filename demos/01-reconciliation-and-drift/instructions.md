@@ -5,6 +5,7 @@
 <p>
 
 * Course section: 3, Declarative Resource Management and Application Environments<br>
+* Exam domains: [1, Platform Engineering Core Fundamentals](../../resources.md) (Declarative Resource Management) and [4, Platform APIs and Provisioning Infrastructure](../../resources.md) (Kubernetes Reconciliation Loop)<br>
 * Slot: 3 minutes<br>
 * Namespace: `demo-reconcile`<br>
 * Terminal tabs: 2<br>

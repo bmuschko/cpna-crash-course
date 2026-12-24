@@ -5,6 +5,7 @@
 <p>
 
 * Course section: 6, Platform Observability, Security, and Conformance<br>
+* Exam domain: [2, Platform Observability, Security, and Conformance](../../resources.md) (Observability Fundamentals: Traces, Metrics, Logs, and Events)<br>
 * Slot: 2.5 minutes<br>
 * Namespace: `demo-signals`<br>
 * Terminal tabs: 1<br>
