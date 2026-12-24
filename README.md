@@ -13,7 +13,7 @@ Six instructor demos run on screen during the course. Each lives in its own numb
 * [A platform API with a CRD and a controller](./demos/03-platform-api-with-crd)
 * [Observability signals: metrics, logs, and events](./demos/04-observability-signals)
 * [Policy in audit, then enforce](./demos/05-policy-audit-and-enforce)
-* [DORA metrics before and after a platform](./demos/06-dora-metrics)
+* [Comparing DORA metrics before and after a platform, using sample data](./demos/06-dora-metrics)
 
 ## Quizzes
 
